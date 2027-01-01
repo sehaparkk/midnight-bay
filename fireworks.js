@@ -119,6 +119,23 @@ function explode(x, y, pattern, palette, scale) {
   }
   if (sparks.length > 2200) sparks.splice(0, sparks.length - 2200)
 }
+// In the binary view a symbol spans whole cells, so sparks still read as
+// hashes, asterisks and ampersands made from illuminated ones and zeroes.
+function codeSpark(mark, x, y, color) {
+  const a = round((x / W) * grid.width) - 2,
+    b = round((y / H) * grid.height) - 3
+  const rows = glyphs[mark]
+  for (let j = 0; j < rows.length; j++) {
+    const top = floor(((b + j) * H) / grid.height)
+    const h = floor(((b + j + 1) * H) / grid.height) - top
+    for (let i = 0; i < rows[j].length; i++) {
+      if (rows[j][i] !== '1') continue
+      const left = floor(((a + i) * W) / grid.width)
+      const w = floor(((a + i + 1) * W) / grid.width) - left
+      box(left, top, max(1, w), max(1, h), color)
+    }
+  }
+}
 function glyphAt(mark, x, y, c) {
   const bitmap = glyphs[mark]
   for (let j = 0; j < bitmap.length; j++)
@@ -202,7 +219,10 @@ function drawFireworks(dt) {
     g.globalAlpha = alpha * (0.91 + 0.08 * pulse)
     if (char) {
       halo(x, y, 8, s.color, 0.42)
-      glyphAt(s.mark, x, y, a < 0.18 ? s.bright : s.color)
+      const c = a < 0.18 ? s.bright : s.color
+      if (!binary) glyphAt(s.mark, x, y, c)
+      else if (s.seed < (portrait ? 0.52 : 1.32) && a > 0.24 && a < 0.76) codeSpark(s.mark, x, y, c)
+      else gleam(x, y, 1, c)
     } else {
       halo(x, y, a < 0.5 ? 5 : 3, s.color, 0.33)
       if (pulse > 0.83 && a > 0.38) gleam(x, y, 1, s.bright)
@@ -236,7 +256,7 @@ function setPreview(on, t) {
   previewAt = on ? t : null
   const button = document.getElementById('show')
   button.setAttribute('aria-pressed', on)
-  button.setAttribute('aria-label', on ? 'Stop preview' : 'Preview fireworks')
+  button.setAttribute('aria-label', on ? 'Stop preview' : 'Preview fireworks and sunrise')
   button.title = button.getAttribute('aria-label') + ' (P)'
   if (!on) {
     rockets.length = 0

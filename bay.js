@@ -1,18 +1,18 @@
 'use strict'
-let reflection, waveRows, ferrySprite, deck, dockX, dockY, harborLights
+let reflection, waveRows, deck, dockX, dockY, harborLights
 const shoreReflections = [
-  [0.107, '#ff824b', 0.65],
-  [0.145, '#ff4a16', 0.7],
+  [0.075, '#ffb953', 0.51],
+  [0.175, '#ff7028', 0.74],
   [0.236, '#ffa659', 0.45],
-  [0.326, '#ff8f36', 0.71],
+  [0.391, '#ffb442', 0.79],
   [0.438, '#ffb35c', 0.3],
   [0.584, '#97cfe0', 0.4],
-  [0.643, '#ffb878', 0.45],
-  [0.718, '#f44538', 0.35],
+  [0.636, '#629cff', 0.65],
+  [0.671, '#a677ff', 0.67],
   [0.757, '#ffac66', 0.71],
   [0.819, '#74c8ef', 0.48],
   [0.84, '#349fdd', 0.4],
-  [0.883, '#48c5e8', 0.86],
+  [0.925, '#73d3ff', 0.68],
   [0.896, '#419bf7', 0.4],
   [0.958, '#a4cde0', 0.45],
 ]
@@ -40,7 +40,7 @@ function setWater() {
       ? ['#e46129', '#ffa45e', '#e8a464', '#d1482c']
       : nearCity
         ? ['#87bad8', '#e2b88a', '#529acf', '#639cbe']
-        : ['#6993ad', '#8fb9c6', '#427491']
+        : ['#6993ad', '#8fb9c6', '#427491', '#5e83af']
     harborLights.push([x, y, col[floor(noise() * 4)], 1 + noise() * 6, noise() * circle])
   }
 }
@@ -63,7 +63,7 @@ function water(t) {
       const x0 = clamp(s.x, 0, W),
         x1 = clamp(s.x + s.width, 0, W)
       const row = clamp(
-        sea - 2 - round((j + 0.5) * (1.43 + v * 0.46 + s.tilt * 0.98) + swell * (2 + j * 0.115) + u * 3),
+        sea - 2 - round((j + 0.5) * (1.43 + v * 0.32 + s.tilt * 0.68) + swell * (2 + j * 0.115) + u * 3),
         0,
         sea - 1,
       )
@@ -112,61 +112,52 @@ function water(t) {
   }
   g.globalAlpha = 1
 }
-function createFerry() {
-  return raster(
-    64,
-    32,
-    () => {
-      polygon('#02040a', 1, 23, 60, 23, 54, 30, 7, 30)
-      box(4, 24, 51, 1, '#ef562e')
-      box(6, 19, 47, 4, '#c46948')
-      box(10, 13, 40, 7, '#ecd89b')
-      box(12, 14, 36, 5, '#142438')
-      for (let x = 12; x < 49; x += 4) {
-        box(x, 15, 3, 3, pick(['#ffd474', '#ffb349', '#ffef9b']))
-        box(x - 3, 20, 3, 2, pick(['#dc7735', '#ffbf47']))
+// Mallards ripple the lake beyond the pier. Their wakes spread behind the turn.
+function ducks(t) {
+  const start = ((W * 0.673 + t * 6.8) % (W + 128)) - 40
+  const y = sea + round((H - sea) * 0.36 + sin(t * 0.31) * 1.8)
+  for (let i = 0; i < 3; i++) {
+    const u = start - i * (portrait ? 16 : 23) - sin(t * 0.6 - i) * 2
+    const v = y + (i === 1 ? 5 : 0) + round(0.68 * sin(t * 2 - i))
+    at(u, v, () => {
+      for (let j = 1; j < 16; j++) {
+        const d = round(j * 0.175)
+        g.globalAlpha = 0.52 - j * 0.03
+        const col = j % 3 ? '#8ab4d1' : '#ebc38a'
+        box(-3 - j * 2, d + 1, 3, 1, col)
+        box(-3 - j * 2, -d + 1, 3, 1, col)
       }
-      box(8, 11, 44, 2, '#2a203c')
-      box(9, 11, 41, 1, '#ff9562')
-      box(15, 8, 12, 3, navy)
-      box(33, 6, 12, 5, navy)
-      box(35, 7, 9, 2, '#7fcffb')
-      box(38, 7, 1, 2, navy)
-      box(22, 4, 4, 7, navy)
-      box(22, 6, 4, 2, salmon)
-      box(31, 1, 1, 10, ink)
-      box(31, 2, 5, 2, salmon)
-      light(31, 1, cream, 4)
-      light(49, 17, cream, 6)
-      light(6, 19, salmon, 6)
-      halo(29, 18, 23, '#ff953a', 0.38, 0.34)
-    },
-    891,
-  )
-}
-function ferry(t) {
-  const x = ((W * 0.76 + t * 3.5) % (W + 155)) - 95
-  const y = sea + round((H - sea) * 0.33) + round(sin(t * 1.3))
-  const s = portrait ? 0.65 : 1
-  at(x, y, () => {
-    g.scale(s, s)
-    for (let i = 0; i < 35; i++) {
-      const a = cos(i * 4.1 + t * 2)
-      const b = (i * 173) % 79
-      g.globalAlpha = 0.1 + 0.46 * (1 - b / 79)
-      box(7 - b + a * 3, (i * 47) % 6, 2 + b * 0.14, 1, '#87b1ce')
-    }
-    g.globalAlpha = 1
-    blit(ferrySprite, 0, -29)
-    for (let i = 0; i < 8; i++) {
-      const a = sin(i * 2.85 + t * 1.14)
-      g.globalAlpha = 0.62 - i * 0.069
-      box(12 + a * 5, i * 2 + 2, 31 - i * 3, 1, i % 2 ? '#f95534' : '#ffc45c')
-    }
-    g.globalAlpha = 1
-    box(49, 0, 9, 1, '#ffcd9c')
-    halo(51, -7, 10, '#ffbc53', 0.35)
-  })
+      g.globalAlpha = 1
+      if (i === 0) {
+        stamps(
+          -8,
+          -9,
+          [
+            '         abbb ',
+            '        addddc',
+            '        bdcdggg',
+            '        abbaa ',
+            'a       eeaa  ',
+            ' aaabbbggaaa  ',
+            '  abbbffdbaa  ',
+            '   afffffaab  ',
+            '    aaaaaaa   ',
+          ],
+          { a: ink, b: '#243237', c: cream, d: '#207366', e: '#e8c896', f: '#746658', g: '#ffab41' },
+        )
+      } else {
+        stamps(-5, -6, ['     gga ', '    gagae', '    baaa ', 'aaabbaaa ', ' abbbba  ', '  aaaa   '], {
+          a: ink,
+          b: '#815534',
+          g: '#f5bb66',
+          e: gold,
+        })
+      }
+      box(-6, 0, 13, 1, '#497187')
+      box(-4, 1, 10, 2, '#02060c')
+      box(1 + sin(i + t * 2) * 3, 3, 4, 1, '#b47d3c')
+    })
+  }
 }
 function post(x, y, h) {
   box(x - 3, y - h, 7, h + 9, ink)

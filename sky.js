@@ -63,10 +63,13 @@ function buildSky() {
       ])
         gradient.addColorStop(f, c)
       box(0, 0, W, sea + 1, gradient)
-      // Skyglow behind the downtown towers and a dim band of fog at the narrows.
+      // Cool haze above Spectrum Center and warm light over the Santa Ana foothills.
       halo(W * 0.8, sea * 0.79, H * 0.48, '#2277ac', 0.24, 0.75)
       halo(W * 0.24, sea * 0.88, H * 0.43, '#95514f', 0.18, 0.38)
-      halo(W * 0.49, sea * 0.91, H * 0.37, '#f19258', 0.21, 0.21)
+      const ridge = sea - min(W * 0.305, H * 0.272)
+      halo(W * 0.47, ridge + 18, W * 0.51, '#3a6b99', 0.47, 0.29)
+      halo(W * 0.36, ridge + 35, W * 0.34, '#f48973', 0.39, 0.224)
+      halo(W * 0.68, sea * 0.86, H * 0.34, '#7052ce', 0.3, 0.52)
       // Broken banks of sky dust, densest around the edges.
       for (let i = 0; i < W * 1.3; i++) {
         const x = int(0, W),
@@ -136,39 +139,97 @@ function buildSky() {
     },
     433,
   )
-  hills = raster(
-    W,
-    sea + 1,
-    () => {
-      for (let layer = 0; layer < 4; layer++) {
-        const c = ['#193044', '#112235', '#0a1726', '#07101d'][layer]
-        let noise = 0
-        for (let x = 0; x < W; x++) {
-          const f = x / W
-          noise = clamp(noise * 0.94 + rand() * 1.5 - 0.75, -3, 3)
-          const r = 27 + 9 * sin(18 * f + layer * 2) + 4 * cos(f * 47 + layer) + 2 * sin(f * 88) + noise
-          const height = round((r + 19 * abs(f - 0.49)) * (1 - layer * 0.22) * (portrait ? 0.82 : 1))
-          const y = sea - height
-          box(x, y, 1, height, c)
-          if (layer > 0 && rand() < 0.4) {
-            const h = int(1, 5)
-            box(x, y - h, int(1, 4), h, c)
-            if (rand() < 0.46) px(x, y - h + 1, pick(['#d19269', '#917960', '#6a9fc4']))
-          }
-          if (layer >= 2) {
-            for (let i = 0; i < 3; i++)
-              if (rand() < 0.28)
-                light(x, int(y, sea), pick(['#d18b4f', '#ffd996', '#95bcdd', '#5e829a']), 3, 0.31)
-          }
-        }
+  hills = raster(W, sea, saddleback, 455)
+}
+
+// Santiago and Modjeska dip into a saddle. Give the two peaks different shoulders
+// and broad, overlapping foothills rather than repeating the same ridge.
+function saddleback() {
+  const height = min(W * 0.305, H * 0.272)
+  const peaks = [
+    [0, 0.51],
+    [0.055, 0.55],
+    [0.085, 0.48],
+    [0.137, 0.57],
+    [0.167, 0.51],
+    [0.239, 0.59],
+    [0.277, 0.69],
+    [0.295, 0.67],
+    [0.337, 0.76],
+    [0.371, 0.79],
+    [0.401, 0.892],
+    [0.416, 0.927],
+    [0.434, 0.865],
+    [0.458, 0.824],
+    [0.481, 0.843],
+    [0.51, 0.95],
+    [0.528, 1],
+    [0.543, 0.96],
+    [0.566, 0.86],
+    [0.583, 0.85],
+    [0.601, 0.78],
+    [0.622, 0.794],
+    [0.648, 0.693],
+    [0.685, 0.65],
+    [0.712, 0.54],
+    [0.768, 0.58],
+    [0.829, 0.46],
+    [0.894, 0.56],
+    [0.955, 0.46],
+    [1, 0.55],
+  ]
+  let summitY
+  let index = 1
+  for (let x = 0; x < W; x++) {
+    const f = x / W
+    while (f > peaks[index][0]) index++
+    const [u, a] = peaks[index - 1],
+      [v, b] = peaks[index]
+    const h = mix(a, b, (f - u) / (v - u))
+    const detail = sin(x * 0.31) * 0.88 + sin(x * 0.119) * 1.1 + rand() * 1.4
+    const y = round(sea - height * h - detail)
+    if (x === round(W * 0.528)) summitY = y
+    box(x, y, 1, sea - y, '#12253b')
+    // Stepped lines of moonlight on the east-facing slopes.
+    if (a > b) box(x, y, 1, int(1, 3), '#263f59')
+    if (x > 2 && x % 3 === 0 && rand() < 0.67) {
+      const d = int(4, 21)
+      const dx = round(d * (a > b ? 0.78 : -0.52))
+      polygon(a > b ? '#1d344b' : '#0e2034', x - 2, y + 2, x + 1, y + 2, x + dx, y + d)
+    }
+  }
+  {
+    const x = round(W * 0.528),
+      y = summitY
+    for (const i of [-3, 0, 2, 5]) box(x + i, y - int(2, 6), 1, 8, '#112035')
+    light(x, y - 6, '#ed4854', 4, 0.35)
+  }
+  for (let k = 0; k < 3; k++) {
+    const col = ['#101e33', '#0a1626', '#07101d'][k]
+    let jitter = 0
+    for (let x = 0; x < W; x++) {
+      const f = x / W
+      jitter = clamp(jitter * 0.9 + rand() * 1.9 - 0.95, -2, 2)
+      const slope =
+        0.52 +
+        abs(f - 0.5) * 0.36 -
+        k * 0.125 +
+        0.09 * sin(f * 17 + k * 3) +
+        0.056 * cos(f * 37 - k * 2) +
+        0.023 * sin(f * 72 + k)
+      const y = round(sea - height * slope + jitter)
+      box(x, y, 1, sea - y, col)
+      if (k === 0) continue
+      // Low lights climb the streets in loose clusters across the valley floor.
+      for (let j = 0; j < 4; j++) {
+        if (rand() > 0.34 + 0.11 * sin(f * 70 + j)) continue
+        const py = y + 2 + int(3 * j, 3 * j + 3)
+        const c = pick(['#b47d54', '#eea260', '#ffdfa5', '#fca354', '#81a1c6'])
+        if (rand() < 0.18) light(x, py, c, 4, 0.25)
+        else px(x, py, c)
       }
-      // A radio tower on the far headland.
-      const beacon = round(W * 0.465)
-      for (let i = 0; i < 3; i++) box(beacon - 3 + i * 3, sea - 34 - int(2, 6), 1, 32, '#111a23')
-      light(beacon, sea - 40, '#ff425c', 5)
-    },
-    455,
-  )
+    }
+  }
 }
 function sky(t) {
   blit(night)

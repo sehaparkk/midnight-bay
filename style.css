@@ -24,6 +24,10 @@ canvas {
   image-rendering: auto;
   pointer-events: none;
 }
+#bits {
+  pointer-events: none;
+  background: #010309;
+}
 #bay {
   cursor: crosshair;
 }
@@ -78,6 +82,7 @@ button[aria-pressed='false'] .on {
 }
 button:hover,
 button:focus-visible,
+#binary[aria-pressed='true'],
 #show[aria-pressed='true'] {
   color: #f8fdff;
 }

@@ -75,7 +75,12 @@ bay.onlostpointercapture =
 function preview() {
   if (Date.now() < MIDNIGHT) setPreview(previewAt === null, performance.now() / 1000)
 }
-for (const [id, act] of Object.entries({ show: preview, fullscreen: toggleFull, sound: toggleSound })) {
+for (const [id, act] of Object.entries({
+  binary: toggleBinary,
+  show: preview,
+  fullscreen: toggleFull,
+  sound: toggleSound,
+})) {
   button(id).addEventListener('click', (e) => {
     if (e.detail) button(id).blur()
     act()
@@ -91,6 +96,9 @@ document.addEventListener('keydown', (e) => {
         H * (0.12 + Math.random() * 0.34),
         performance.now() / 1000,
       )
+      break
+    case 'b':
+      toggleBinary()
       break
     case 'p':
       preview()
@@ -125,12 +133,12 @@ function layout() {
   bay.width = W
   bay.height = H
   screenPen.imageSmoothingEnabled = false
+  sizeBinary()
   sizeClock()
   buildSky()
+  setDawn()
   makeCity()
-  buildBridge()
   setWater()
-  ferrySprite = createFerry()
   makeDock()
 }
 let previous = 0
@@ -140,16 +148,19 @@ function render(now, wall) {
   previous = now
   const t = (now - origin) * 0.001 * (reduceMotion ? 0.15 : 1)
   perform(wall, now * 0.001)
+  dawnTime(wall, now * 0.001)
   sky(t)
+  sunrise(t)
   drawFireworks(dt)
-  blit(hills)
+  hillsAtDawn()
   city(t)
-  bridge(t)
   water(t)
+  sunOnWater(t)
   reflectedLight(t)
-  ferry(t)
+  ducks(t)
   spectators(t)
   drawClock(getSeconds(wall), hide)
+  if (binary) drawBinary()
 }
 function loop(now) {
   const wall = Date.now()

@@ -7,7 +7,7 @@
     <title>Midnight Bay · New Year 2027</title>
     <meta
       name="description"
-      content="Count down to midnight on the Pacific coast with pixel-art fireworks over the bay."
+      content="Watch Irvine turn from night to sunrise in colored zeros and ones. Fireworks begin at midnight Pacific time on January 1, 2027."
     />
     <link rel="icon" href="./spark.svg" />
     <link rel="stylesheet" href="./style.css" />
@@ -16,18 +16,34 @@
     <main>
       <canvas
         id="bay"
-        aria-label="A pixel-art suspension bridge and an illuminated city on the bay. Click the sky or press Space to launch a firework."
+        aria-label="Animated Irvine skyline with the Great Park Balloon, Spectrum SunWheel and a footbridge. At midnight, fireworks and a sunrise light up the lake. Click the sky or press Space to launch a firework."
       ></canvas>
       <canvas id="type" aria-hidden="true"></canvas>
+      <canvas id="bits" aria-hidden="true"></canvas>
       <time id="remaining" datetime="2027-01-01T00:00:00-08:00" role="timer" class="reader"></time>
       <output id="announcement" class="reader" aria-live="polite"></output>
       <div id="controls" role="group" aria-label="View and sound">
         <span class="zone" title="Pacific Standard Time" aria-label="Pacific Standard Time">PST</span>
         <button
           type="button"
+          id="binary"
+          title="Show pixel art (B)"
+          aria-label="Binary art"
+          aria-keyshortcuts="B"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M2 4h5v2h2v8H7v2H2v-2H0V6h2zm0 2v8h5V6zM14 4h2v10h3v2h-8v-2h3V8h-3V6h3z"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
           id="show"
-          title="Preview fireworks (P)"
-          aria-label="Preview fireworks"
+          title="Preview fireworks and sunrise (P)"
+          aria-label="Preview fireworks and sunrise"
           aria-keyshortcuts="P"
           aria-pressed="false"
         >
@@ -71,10 +87,13 @@
     </main>
     <script src="./pixels.js"></script>
     <script src="./sky.js"></script>
+    <script src="./dawn.js"></script>
+    <script src="./landmarks.js"></script>
     <script src="./city.js"></script>
     <script src="./bay.js"></script>
     <script src="./fireworks.js"></script>
     <script src="./clock.js"></script>
+    <script src="./binary.js"></script>
     <script src="./main.js"></script>
   </body>
 </html>

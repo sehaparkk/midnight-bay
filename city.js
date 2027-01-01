@@ -1,345 +1,342 @@
 'use strict'
-let skyline, windowsLit, beacons, wheel
-const paneTints = ['#e9a86a', '#faca82', '#fff0c6', '#a5cdea', '#ffd2a0', '#619cc3']
-function spire(x, y, h) {
-  box(x - 1, y - h + 4, 3, h - 3, '#0a111d')
-  box(x, y - h, 1, h, '#31526c')
-  for (let i = 5; i < h - 3; i += 6) box(x - 1, y - i, 3, 1, '#98b7c8')
-  beacons.push([x, y - h])
-}
-function block(x, y, w, h, layer, style = 0, accent = gold) {
-  const top = y - h
-  const faces = [
-    ['#122538', '#182c3d', '#21405a', '#0e1d2f'],
-    ['#0b1926', '#112232', '#1f3549', '#050e1a'],
-    ['#060e1d', '#0d1a2a', '#20344b', '#040b14'],
-    ['#030811', '#07111b', '#132335', '#030609'],
-  ][layer]
-  const side = round(w * 0.29)
-  box(x, top, w, h, faces[0])
-  box(x, top, side, h, faces[1])
-  box(x, top, 1, h, faces[2])
-  box(x + side, top, 1, h, faces[3])
-  box(x + 1, top, w - 1, 1, faces[2])
-  if (style === 3) {
-    for (let i = 1; i < w; i += 4) box(x + i, top + 1, 1, h - 1, faces[2])
+
+let skyline, shoreline, windowsLit, beacons
+const warmWindows = ['#ffcf85', '#f7e2a2', '#ffa849', '#efa175', '#ffffd6']
+
+// Flat-topped, blue glass office blocks at 200 and 400 Spectrum Center.
+// Two faces meet at a bright mullion. Thin horizontal bands mark the floors.
+function spectrumTower(center, height, width, far = false) {
+  const w = round(width),
+    x = round(center - w / 2)
+  const top = sea - round(height),
+    split = round(w * (far ? 0.67 : 0.32))
+  const h = sea - top
+  shade(
+    x,
+    top,
+    w,
+    h,
+    far ? ['#173853', '#0c1d36', '#081127'] : ['#215476', '#0e304d', '#0a1f33', '#050d19'],
+  )
+  shade(x + split, top, w - split, h, ['#10253b', '#071529', '#050a16'])
+  for (let col = 1; col < w - 1; col += 3) {
+    box(x + col, top + 3, 1, h - 3, col < split ? '#15405d' : '#142a40')
+    if (rand() < 0.42) box(x + col + 1, top + 3, 1, h - 5, '#41608129')
   }
-  if (layer >= 1) {
-    const n = int(1, 3)
-    for (let i = 0; i < n; i++) {
-      const s = int(2, max(3, floor(w * 0.4))),
-        a = int(0, w - s),
-        b = int(1, 5)
-      box(x + a, top - b, s, b, faces[3])
-      box(x + a, top - b, 1, b, faces[2])
-    }
-    if (w >= 12 && rand() < 0.34) spire(x + int(4, w - 4), top, int(7, 16))
-    if (style === 1 || style === 2) {
-      box(x, top, w, 1, accent)
-      halo(x + w * 0.5, top, round(w * 0.95), accent, 0.46, 0.18)
-      if (style === 2) {
-        box(x + side + 1, top + 2, 1, h - 4, accent)
-        box(x + w - 2, top + 2, 1, h - 4, accent)
-      }
+  for (let k = 0; k < 21; k++) {
+    const py = top + 5 + floor(((h - 6) * k) / 21)
+    const bright = rand() * 0.52 + 0.12
+    box(x, py, w, 1, k === 0 ? '#53869e' : '#091725')
+    box(x + 1, py + 1, w - 2, 1, '#476e8c55')
+    for (let i = 2; i < w - 2; i += 3) {
+      if (abs(i - split) < 2 || rand() > bright) continue
+      const c = pick(['#3982b4', '#60b2d5', '#98d2e4', '#ffe6b0', '#ffd59b', '#cee2dc'])
+      const tint = rand()
+      box(x + i, py + 1, 2, h > 96 ? 2 : 1, tint > 0.65 ? c : c + '8f')
+      if (tint < 0.17) windowsLit.push([x + i, py + 1, c, rand() * circle])
     }
   }
-  const step = layer === 0 ? 2 : style === 1 ? 3 : 4,
-    unit = style === 1 ? 3 : layer < 2 ? 1 : 2
-  const cold = accent === mint || accent === '#80baff'
-  for (let j = 3; j < h - 1; j += step) {
-    const power = rand()
-    for (let i = 2; i <= w - unit - 1; i += style === 1 ? 4 : step) {
-      if (i === side || i === side + 1) continue
-      const on = rand() < power * 0.5 + 0.18
-      const color = cold ? pick(['#559cc3', '#39649c', '#9ad9fa', '#ebbd84', '#e1dcbe']) : pick(paneTints)
-      const amplitude = (layer === 0 ? 0.55 : 0.94) * (i <= side ? 0.85 : 1)
-      if (!on) {
-        if (rand() < 0.6) box(x + i, top + j, unit, 1, pick([faces[2], faces[1], faces[3]]))
-        continue
-      }
-      g.globalAlpha = amplitude * (rand() * 0.66 + 0.34)
-      box(x + i, top + j, min(w - i, unit), layer > 1 && style === 0 ? 2 : 1, color)
-      g.globalAlpha = 1
-      if (rand() < 0.039) windowsLit.push([x + i, top + j, color, rand() * circle])
+  box(x, top, 1, h, '#2f6485')
+  box(x + split, top, 1, h, '#477b9b')
+  box(x + w - 1, top, 1, h, '#2b495c')
+  box(x, top, w, 1, '#87cffe')
+  box(x + 1, top + 1, w - 2, 3, '#245576')
+  for (let i = 2; i < w - 2; i += 3) box(x + i, top + 1, 2, 2, pick(['#6799af', '#4482a6', '#8fc1e4']))
+  box(x, top + 4, w, 1, '#4582ac')
+  halo(x + w * 0.5, top + 1, w * 0.78, '#3685bf', 0.45, 0.25)
+  light(x + split, top, '#c2edff', 6)
+  for (const px of [x + 3, x + w - 5]) beacons.push([px, top - 2])
+}
+
+function lowRise(x, w, h) {
+  const y = sea - h
+  box(x, y, w, h, '#060f1e')
+  box(x, y, w, 1, '#346081')
+  box(x + 1, y + 1, round(w * 0.26), h - 1, '#102135')
+  box(x + 3, y - 2, round(w * 0.5), 2, '#091222')
+  for (let row = y + 3; row < sea - 1; row += 4) {
+    const start = int(1, 4)
+    box(x + 1, row + 1, w - 2, 1, '#132b41')
+    for (let i = start; i < w - 3; i += 4) {
+      if (rand() < 0.6)
+        box(x + i, row, 3, 1, pick(['#335373', '#9bc3df', '#446483', '#e4b57f', '#d6864e']))
     }
   }
 }
-function pyramid(cx, base, h, w) {
-  const y = base - h
-  const half = floor(w / 2)
-  for (let j = 0; j < h; j++) {
-    const x = round(half * (j / h) ** 0.92)
-    box(cx - x, y + j, x + 1, 1, '#0e1e30')
-    box(cx + 1, y + j, x + 1, 1, '#070d19')
-    px(cx - x, y + j, j < 12 ? cream : '#ffba71')
-    px(cx + x + 1, y + j, j < 12 ? gold : '#355771')
-    if (j % 4 === 2 && j > 10)
-      for (let k = -x + 2; k < x - 1; k += 3)
-        box(cx + k, y + j, 2, 1, rand() < 0.5 ? pick(paneTints) : '#1d3346')
-    if (j % 7 === 0 && j > 12) px(cx, y + j, cream)
+
+function sycamore(x, base, size) {
+  const y = base - size
+  box(x - 1, y, 2, size, ink)
+  for (let j = 0; j < 11; j++) {
+    const u = x + int(-round(size * 0.5), round(size * 0.5))
+    const v = y + int(-round(size * 0.4), round(size * 0.2))
+    segment(x, base - 2, u, v, ink)
+    const r = int(2, ceil(size * 0.36))
+    disk(u, v, r, r, pick(['#030a13', '#08131a', '#05111a']))
+    for (let i = 0; i < r; i++) box(u + int(-r, r), v - int(1, r + 2), 2, 2, '#0c1d24')
   }
-  for (const side of [-1, 1]) {
-    const x = cx + side * round(w * 0.31)
-    const a = y + round(h * 0.45)
-    box(x - 2, a, 5, round(h * 0.56), side === 1 ? '#0c1d29' : '#19334b')
-    box(x - 2, a, 1, round(h * 0.54), side === 1 ? '#416078' : '#cf8c52')
-    box(x - 2, a, 5, 2, cream)
-    for (let i = 0; i < h * 0.55; i += 5) px(x, a + i, gold)
-  }
-  spire(cx, y, 10)
-  halo(cx, y, 10, gold, 0.5)
 }
-function crownTower(x, base, h, w) {
-  const y = base - h
-  const tint = ['#1b4067', '#254153', '#152539', '#0b1d30']
+
+// Tall fan palms. The crown is drawn frond by frond so it reads in silhouette
+// against the sky and only catches a few pixels of light from the promenade.
+function palm(x, base, height, lean, lit = false) {
+  const h = round(height),
+    width = max(1, round(h * 0.028))
+  const y = base - h,
+    cx = x + lean
   for (let i = 0; i < h; i++) {
-    const n = i / h
-    const r = round(w * 0.5 * (0.57 + 0.43 * Math.sqrt(n)))
-    box(x - r, y + i, r * 2 + 1, 1, '#061221')
-    box(x - r, y + i, round(r * 0.74), 1, i < 13 ? '#144358' : '#132333')
-    if (i < 15 || i % 3 === 0) {
-      for (let k = 1 - r; k <= r; k++) {
-        px(
-          x + k,
-          y + i,
-          i < 13
-            ? pick(['#6fb1d8', '#2b739a', '#3988b3', '#86d7e0'])
-            : rand() < 0.24
-              ? pick(['#85c8df', '#f6cf90', '#759dbc'])
-              : pick(tint),
-        )
+    const u = round(x + lean * (i / h) ** 1.55)
+    const w = width + floor((1 - i / h) * width)
+    box(u - floor(w / 2), base - i, w, 1, i % 4 === 0 ? '#14121a' : '#030811')
+    if (lit && i < 0.56 * h) {
+      const glow = i % 3 === 0 ? '#da723a' : i % 2 ? '#7b3320' : '#43201d'
+      box(u - floor(w / 2), base - i, 1, 1, glow)
+    }
+  }
+  const reach = round(h * 0.235)
+  for (const d of [-1, 1]) {
+    for (const [a, b, bow] of [
+      [0.32, 0.85, 0.26],
+      [0.72, 0.58, 0.53],
+      [1, 0.21, 0.49],
+      [0.92, -0.19, 0.38],
+      [0.63, -0.58, 0.19],
+      [0.24, -0.82, 0.1],
+    ]) {
+      const dx = d * (reach * a + int(-2, 2)),
+        dy = reach * b + int(-2, 2)
+      const n = ceil(Math.hypot(dx, dy))
+      const tint = pick(['#020911', '#031018', '#060d14'])
+      for (let j = 0; j <= n; j++) {
+        const f = j / n,
+          u = cx + dx * f,
+          v = y + dy * f - 4 * bow * reach * f * (1 - f)
+        const l = round(reach * (0.17 + rand() * 0.118) * sin(PI * f))
+        segment(u, v, u + d * l * 0.48, v + l, tint)
+        if (j % 3 === 0) segment(u, v, u + d * l * 0.83, v + l * 1.38, tint)
+        px(u, v, j % 5 === 2 ? '#183441' : '#071721')
+        if (lit && j % 4 === 0 && j < n * 0.7) px(u, v + l, '#664028')
       }
     }
-    if (i % 5 !== 0) px(x - r, y + i, i < h * 0.34 ? mint : '#28668b')
-    if (i === 0 || i === 13 || i === 16) box(x - r, y + i, r * 2 + 1, 1, cream)
   }
-  spire(x, y, 7)
-  halo(x, y + 5, w, mint, 0.39)
+  disk(cx, y + 1, width + 1, width * 2, '#040912')
+  if (lit) halo(x, base - 5, 8, '#ff8e41', 0.3, 2)
 }
+
+function villas(left, right) {
+  for (let x = left; x < right;) {
+    const w = int(16, 28),
+      h = int(9, 18),
+      y = sea - h - 5
+    box(x, y, w, h, '#191720')
+    box(x, y, 5, h, '#38222a')
+    for (let i = 2; i < w - 2; i += 5)
+      for (let j = 2; j < h - 3; j += 6) {
+        const c = rand() > 0.59 ? pick(warmWindows) : '#08101b'
+        box(x + i, y + j, 3, 3, c)
+        box(x + i + 1, y + j, 1, 3, '#382427')
+        if (c !== '#08101b') halo(x + i, y + j, 5, '#ff8234', 0.3)
+      }
+    const apex = x + int(5, w - 4)
+    polygon('#572b22', x - 2, y, apex, y - 6, x + w + 2, y)
+    segment(x - 2, y, apex, y - 6, '#a06038')
+    segment(apex, y - 6, x + w + 2, y, '#844029')
+    box(x - 1, y, w + 2, 2, '#0d1119')
+    if (rand() > 0.43) sycamore(x + w, sea, int(10, 20))
+    x += w + int(1, 5)
+  }
+}
+
+function spectrumShops() {
+  const begin = round(W * 0.545)
+  for (let x = begin; x < W;) {
+    const w = int(17, 35),
+      h = int(10, 17)
+    const y = sea - h
+    box(x, y, w, h, '#573027')
+    box(x - 1, y, w + 2, 1, '#df8a45')
+    box(x, y + 2, w, 1, '#8c5133')
+    for (let i = 2; i < w - 3; i += 6) {
+      const c = pick(warmWindows)
+      disk(x + i + 2, y + 6, 2, 2, c)
+      box(x + i, y + 6, 5, h - 6, c)
+      box(x + i + 1, y + 6, 3, h - 6, '#351d1e')
+      box(x + i + 1, y + 7, 2, 2, '#ad5121')
+      box(x + i, y + h - 4, 5, 5, '#170f19')
+      if (rand() > 0.35) halo(x + i + 2, y + 7, 8, '#ff9637', 0.37)
+    }
+    x += w
+  }
+  // Tile-roofed corner pavilions and pointed arches around the plaza.
+  for (const u of [0.517, 0.793, 0.968]) {
+    const x = round(u * W),
+      y = sea - int(26, 34)
+    box(x - 6, y, 13, sea - y, '#7d4129')
+    box(x - 5, y + 1, 8, sea - y - 1, '#a66038')
+    box(x - 8, y, 17, 2, '#ffd397')
+    polygon('#1f5f71', x - 8, y, x, y - 9, x + 8, y)
+    segment(x - 8, y, x, y - 9, '#4ca2a9')
+    segment(x, y - 9, x + 8, y, '#17374c')
+    box(x, y - 12, 1, 4, gold)
+    for (let i = -3; i < 5; i += 4) {
+      box(x + i - 1, y + 4, 3, 5, navy)
+      box(x + i, y + 3, 1, 5, '#ffbe65')
+    }
+    box(x - 7, y + 10, 15, 1, '#ffb867')
+    box(x - 7, y + 11, 15, 2, '#401d1d')
+    disk(x, y + 20, 4, 5, '#ffb54a')
+    box(x - 4, y + 20, 9, sea - y - 20, '#ffd891')
+    box(x - 2, y + 19, 5, sea - y - 19, '#37171b')
+    halo(x, y + 6, 14, '#ffa550', 0.41)
+  }
+  for (const [u, h, d] of [
+    [0.54, 47, -2],
+    [0.577, 59, 3],
+    [0.757, 54, 1],
+    [0.815, 63, -4],
+    [0.857, 43, 3],
+    [0.924, 55, 1],
+    [0.987, 67, 4],
+  ]) {
+    const s = portrait ? 0.68 : 1
+    palm(round(u * W), sea - 2, round(h * s), d, true)
+  }
+  box(begin, sea - 4, W - begin, 4, '#060e19')
+  for (let x = begin; x < W; x += int(6, 12)) {
+    box(x, sea - 7, 1, 6, ink)
+    light(x, sea - 7, cream, 6, 0.46)
+  }
+}
+// Warm under-rail lights recede along the timber crossing at North Lake.
+function woodbridge() {
+  const end = round(W * 0.386)
+  const yAt = (u) => sea - round(mix(31, 7, u))
+  const scale = portrait ? 0.72 : 1
+  const rail = (u) => round((16 - 10 * u) * scale)
+  for (const u of [0.12, 0.47, 0.731, 0.913]) {
+    const x = round(u * end),
+      y = yAt(u)
+    const span = round(24 * (1 - u) + 7),
+      post = round(5 - 3 * u)
+    for (const offset of [-span, 0]) {
+      box(x + offset, y, post, sea - y, ink)
+      box(x + offset, y + 3, 1, sea - y - 4, '#55342c')
+    }
+    segment(x - span, y + 3, x, sea - 2, '#3f2520', 2)
+    segment(x, y + 3, x - span, sea - 2, '#472a21', 2)
+    box(x - span - 3, y + 1, span + 8, 3, '#281a1c')
+    box(x - span - 3, y + 3, span + 8, 1, '#854327')
+  }
+  for (let x = 0; x < end; x++) {
+    const f = x / end,
+      y = yAt(f),
+      r = rail(f)
+    const gap = floor(((f + f * f * 0.95) * end) / 5)
+    box(x, y, 1, round(7 - f * 5), '#180f15')
+    box(x, y, 1, 2, '#92532f')
+    box(x, y - r, 1, round(3 - f * 1.7), '#5b3426')
+    px(x, y - r, '#b9723b')
+    if (gap !== floor(((f - 1 / end + (f - 1 / end) ** 2 * 0.95) * end) / 5)) {
+      box(x, y - r + 1, f < 0.55 ? 2 : 1, r - 1, '#321e1b')
+      box(x, y - r + 2, 1, r - 3, '#815336')
+    }
+  }
+  for (const f of [0.036, 0.197, 0.343, 0.477, 0.594, 0.696, 0.79, 0.873, 0.957]) {
+    const x = round(end * f),
+      y = yAt(f),
+      r = rail(f)
+    box(x - 1, y - r - 3, 3, r + 6, '#211619')
+    box(x, y - r - 2, 1, r + 4, '#d6843a')
+    box(x - 2, y - r - 5, 5, 2, '#110f17')
+    box(x - 1, y - r - 3, 3, 3, '#ffc974')
+    light(x, y - r - 2, cream, round(13 - 6 * f), 0.56)
+    halo(x, y - r / 2, round(14 - 6 * f), '#fa8522', 0.52)
+  }
+
+  // A small shingled gazebo on a tree-lined point at the far end.
+  const x = end + 4,
+    y = sea - 9
+  disk(x, sea, round(W * 0.063), 6, '#050d15')
+  for (const k of [-13, -8, 7, 12]) {
+    box(x + k, y - 13, 2, 16, '#57342a')
+    box(x + k, y - 13, 1, 15, '#edba77')
+  }
+  box(x - 15, y - 1, 31, 3, '#a45c36')
+  box(x - 16, y + 2, 33, 3, '#0e1118')
+  box(x - 14, y - 5, 29, 1, '#955536')
+  for (let i = -13; i < 14; i += 3) box(x + i, y - 5, 1, 5, '#915834')
+  polygon('#1a2633', x - 17, y - 13, x, y - 26, x + 17, y - 13)
+  for (const d of [-1, 1]) {
+    segment(x, y - 25, x + d * 9, y - 13, '#374654')
+    segment(x, y - 25, x + d * 17, y - 13, '#46556b')
+  }
+  box(x - 3, y - 27, 7, 4, '#8e5338')
+  box(x - 1, y - 27, 3, 4, gold)
+  polygon('#202733', x - 5, y - 27, x, y - 32, x + 5, y - 27)
+  box(x - 17, y - 14, 35, 2, '#080e19')
+  box(x - 16, y - 13, 33, 1, '#ffbe5d')
+  box(x, y - 12, 1, 4, '#724530')
+  light(x, y - 9, '#ffdc82', 10, 0.65)
+  halo(x, y - 8, 17, '#ff7922', 0.62)
+}
+
 function makeCity() {
+  buildLandmarks()
   windowsLit = []
   beacons = []
-  const tall = round(min(H * 0.36, W * 0.23))
-  const unit = portrait ? 0.7 : 1
-  wheel = { x: round(W * (portrait ? 0.554 : 0.584)), r: round(min(23, W * 0.044)) }
-  wheel.y = sea - wheel.r - 6
   skyline = raster(
     W,
-    sea + 1,
+    sea,
     () => {
-      // Four depth bands with different window spacing and contrast.
-      for (let layer = 0; layer < 2; layer++) {
-        for (let x = round(W * (0.484 + layer * 0.066)); x < W;) {
-          const w = int(6, round(unit * 20))
-          const limit = clamp((x / W - 0.48) * 2.9)
-          const h = round(tall * (0.08 + (0.32 + rand() * 0.46) * limit) * (1 - 0.22 * layer))
-          block(x, sea, w, h, layer)
-          x += max(w - int(0, 3), 2)
-        }
+      for (let i = 0; i < W; i += int(3, 9)) {
+        const y = sea - int(5, 17)
+        box(i, y, int(3, 14), sea - y, navy)
+        for (let j = 1; j < 7; j += 2) px(i + j, y + 3, pick(warmWindows))
       }
-      const high = (u, w, f, style, col) =>
-        block(round(W * u), sea, round(w * unit), round(f * tall), 2, style, col)
-      high(0.608, 14, 0.32, 0)
-      high(0.642, 22, 0.58, 3)
-      high(0.678, 14, 0.53, 0, mint)
-      high(0.706, 24, 0.73, 1, '#f75a4d')
-      high(0.784, 18, 0.67, 0)
-      high(0.819, 21, 0.76, 2, '#74c2ed')
-      high(0.902, 22, 0.76, 3, mint)
-      high(0.944, 28, 0.65, 1, gold)
-      high(0.985, 32, 0.8, 0, mint)
-      const base = sea - 3
-      pyramid(round(W * 0.755), base, round(tall * 0.97), round(35 * unit))
-      crownTower(round(W * 0.883), base, round(tall * 1.09), round(30 * unit))
-      for (let x = round(W * 0.62); x < W;) {
-        const w = round(unit * int(12, 28))
-        const h = round(tall * rand() * 0.27 + tall * (x / W - 0.51) * 0.46)
-        block(x, sea, w, h, 3, pick([1, 0, 0, 2]), pick(['#d4484c', '#f29c59', mint, '#395a87']))
-        x += w - int(0, 3)
-      }
-      // Lower shore and rows of lamps along the wharf.
-      box(W * 0.492, sea - 3, W * 0.51, 5, navy)
-      for (let x = round(W * 0.49); x < W; x += int(2, 5)) {
-        const y = sea - int(2, 5)
-        light(x, y, pick([gold, cream, salmon, '#faa958']), int(4, 8), 0.54)
-        if (rand() < 0.35) box(x, y + 1, 3, 1, pick(['#7f4736', '#cd783e']))
-      }
-      for (let i = 0; i < 18; i++) {
-        const a = int(W * 0.65, W)
-        box(a, sea - 9, 2, 8, navy)
-        light(a, sea - 9, gold, 5)
-      }
+      for (let x = round(0.68 * W); x < W; x += int(15, 26)) lowRise(x, int(16, 30), int(28, 53))
+      const h = round(min(H * 0.317, W * 0.315))
+      const w = round(min(W * 0.102, h * 0.53))
+      spectrumTower(W * 0.933, h * 0.85, w * 0.92, true)
+      spectrumTower(W * 0.836, h, w)
+      for (let x = round(W * 0.72); x < W; x += int(14, 26)) lowRise(x, int(16, 33), int(16, 38))
+      villas(0, W * 0.47)
     },
-    987,
+    944,
   )
-}
-function city(t) {
-  blit(skyline)
-  for (const [x, y, c, f] of windowsLit) if (sin(f + t * 0.68) > 0.72) light(x, y, c, 4, 0.49)
-  for (const [x, y] of beacons) {
-    const flash = sin(t * 2.6 + x)
-    light(x, y, '#ff2a2e', 6, flash > 0.5 ? 0.95 : 0.2)
-  }
-  const { x, y, r } = wheel
-  for (const side of [-1, 1]) {
-    segment(x, y, x + side * r * 0.56, sea - 2, navy, 2)
-    segment(x, y, x + side * r * 0.56, sea - 2, '#ffb475')
-  }
-  for (let j = 0; j < 12; j++) {
-    const a = (j * circle) / 12 + t * 0.062
-    segment(x, y, x + cos(a) * r, y + sin(a) * r, '#29546a')
-    light(x + cos(a) * r, y + sin(a) * r, '#ffd585', 3, 0.67)
-  }
-  for (let i = 0; i < r * 7; i++) {
-    const a = (i * circle) / (r * 7)
-    px(x + r * cos(a), y + r * sin(a), sin(4 * a - t * 0.5) < 0 ? '#ffa65f' : '#91e0ff')
-  }
-  light(x, y, cream, 6)
-  box(x - r - 2, sea - 5, r * 2 + 4, 5, '#060c13')
-  for (let i = -r; i <= r; i += 3) light(x + i, sea - 4, i % 2 ? gold : salmon, 5)
-}
-let bridgeImage, bridgeSpan, bridgeScale
-function roadway(x) {
-  const u = clamp(x / bridgeSpan)
-  return round(sea - bridgeScale * (13 + 60 * pow(1 - u, 1.75)))
-}
-function bridgePylon(cx, top, w, size) {
-  const deck = roadway(cx)
-  const post = max(3, round(6 * size)),
-    half = round(w / 2)
-  const foot = sea - round(4 * size)
-  const x = cx - half
-  box(x - post, foot, w + post * 2, sea - foot + 2, '#040812')
-  box(x - post, foot - 2, w + post * 2, 2, '#531f21')
-  box(x - post, foot - 2, w + post * 2, 1, '#964839')
-  for (const side of [-1, 1]) {
-    const a = side === 1 ? x + w - post : x
-    box(a - 1, top, post + 3, foot - top, '#1d1119')
-    box(a, top, post, foot - top, '#6b2426')
-    box(a, top, 2, foot - top, '#c84424')
-    box(a + post - 1, top, 1, foot - top, '#45141d')
-    for (let j = 1; j <= 3; j++) {
-      const b = top + round((j * (deck - top)) / 4)
-      box(a - 1, b, post + 2, 2, '#591c22')
-      box(a, b - 1, post, 1, '#ef6637')
-    }
-    box(a, top - 2, post, 3, '#e76032')
-    box(a + 1, top - 4, max(post - 2, 1), 2, '#471423')
-    box(a - 1, deck + 3, post + 2, 3, '#a02719')
-    beacons.push([a + round(post / 2), top - 5])
-    light(a + 1, top - 3, '#ff3722', 12, 0.69)
-    halo(a, deck - 3, round(size * 11), '#ff4616', 0.5, 1.8)
-  }
-  const xs = x + post - 1,
-    xe = x + w - post + 1
-  const ties = [0.015, 0.184, 0.412, 0.7, 0.952]
-  for (let j = 0; j < ties.length; j++) {
-    const b = top + round(ties[j] * (deck - top))
-    const ht = max(2, round((j < 2 ? 4 : 5) * size))
-    box(xs, b, xe - xs, ht + 1, '#3e1a1a')
-    box(xs, b, xe - xs, ht - 1, '#a2301b')
-    box(xs, b, xe - xs, 1, '#ec7441')
-    for (let i = 0; i < ht; i++) {
-      box(xs, b + i + ht - 1, ht - i, 1, '#982927')
-      box(xe - ht + i, b + i + ht - 1, ht - i, 1, '#61151d')
-    }
-  }
-  for (let i = 0; i < 2; i++) {
-    const a = x + (i ? post : 0)
-    light(a, deck - 2, '#ffb23d', 7)
-  }
-}
-function buildBridge() {
-  bridgeSpan = round(W * (portrait ? 0.51 : 0.462))
-  bridgeScale = clamp(min(H / 360, W / 540), 0.56, 1.27)
-  const a = round(W * (portrait ? 0.1 : 0.125)),
-    b = round(W * (portrait ? 0.329 : 0.326))
-  const t1 = roadway(a) - round(105 * bridgeScale),
-    t2 = roadway(b) - round(64 * bridgeScale)
-  const w1 = round(28 * bridgeScale),
-    w2 = round(15 * bridgeScale)
-  bridgeImage = raster(
+  shoreline = raster(
     W,
-    sea + 2,
+    sea,
     () => {
-      // The parabolic main cables meet the two towers at different depths.
-      for (let side = 0; side <= 1; side++) {
-        const d = side === 1 ? 1 : -1
-        const i = a + round(w1 * 0.4 * d),
-          j = b + round(w2 * 0.4 * d)
-        const span = bridgeSpan + 5
-        let prev = null
-        for (let x = 0; x < span; x++) {
-          let v
-          if (x < i) {
-            const u = (i - x) / i
-            v = mix(t1, roadway(x) - 17, u * (2 - u))
-          } else if (x < j) {
-            const u = (x - i) / (j - i)
-            v = mix(t1, t2, u) + bridgeScale * 4 * 64 * u * (1 - u)
-          } else {
-            const u = (x - j) / (span - j)
-            v = mix(t2, roadway(span), u) + bridgeScale * 30 * 4 * u * (1 - u)
-          }
-          const y = round(min(v, roadway(x) - 1))
-          const thick = x < b && bridgeScale > 0.8 ? 2 : 1
-          const gap = x < a ? 6 : x < b ? 5 : 4
-          if (x % gap === 0) {
-            box(x, y, 1, roadway(x) - y, side ? '#8e4129' : '#462732')
-            if (side && x < b) light(x, roadway(x) - 2, gold, 5)
-          }
-          if (prev !== null) {
-            segment(x - 1, prev, x, y, '#4b2024', thick)
-            segment(x - 1, prev - 1, x, y - 1, side ? '#ffa250' : '#c05329')
-          }
-          if (side && x % 4 === 0) light(x, y - 1, cream, x < b ? 5 : 3, 0.54)
-          prev = y
-        }
-      }
-      for (let x = 2; x < bridgeSpan; x += x < a ? 29 : 18) {
-        const y = roadway(x)
-        if (x > a + 15 && x < b - 10) continue
-        box(x - 2, y, 4, sea - y, '#110b13')
-        box(x - 2, y, 1, sea - y, '#763025')
-      }
-      for (let x = 0; x < bridgeSpan; x++) {
-        const y = roadway(x),
-          d = round(bridgeScale * mix(13, 4, x / bridgeSpan))
-        box(x, y - 1, 1, d + 3, '#1b1015')
-        px(x, y - 1, '#fba545')
-        px(x, y, '#f57b30')
-        px(x, y + d, '#832f1a')
-        px(x, y + d - 1, '#ce3e1d')
-        px(x, y + round(2 + ((d - 4) * abs((x % 10) - 5)) / 5), '#58251b')
-        if (x % 8 === 0) {
-          box(x, y - 4, 1, 4, '#491f1d')
-          light(x, y - 4, '#ffcf75', 5, 0.56)
-        }
-      }
-      bridgePylon(b, t2, w2, bridgeScale * 0.68)
-      bridgePylon(a, t1, w1, bridgeScale)
-      for (let i = 0; i < 2; i++) {
-        const x = i ? b : a
-        halo(x, sea - 3, 18, '#ff6b31', 0.4, 0.32)
-      }
-      // Near bank, retaining wall and street lamps.
-      for (let i = 0; i < W * 0.09; i++) {
-        const hi = round(bridgeScale * (20 + 4 * sin(0.14 * i)) * (1 - i / (W * 0.1))) + int(0, 7)
-        box(i, sea - hi, 1, hi, navy)
-        if (i % 4 === 0) light(i, sea - int(2, 5), gold, 4, 0.56)
-      }
+      spectrumShops()
+      for (const u of [0.002, 0.064, 0.154, 0.235, 0.293, 0.354, 0.443, 0.498])
+        sycamore(round(W * u), sea - 4, int(11, 22))
+      for (const [u, h, lean] of [
+        [0.036, 106, -4],
+        [0.088, 82, 4],
+        [0.253, 44, -2],
+        [0.286, 56, 3],
+        [0.339, 34, 2],
+        [0.46, 42, -2],
+      ])
+        palm(round(W * u), sea - 1, round(h * (portrait ? 0.68 : 1)), lean)
+      // The embankment and its lights are visible through the bridge railing.
+      box(0, sea - 4, W * 0.54, 4, navy)
+      for (let x = 0; x < W * 0.54; x += int(4, 13)) light(x, sea - int(2, 5), pick(warmWindows), 5, 0.38)
+      woodbridge()
     },
-    713,
+    733,
   )
 }
-function bridge(t) {
-  blit(bridgeImage)
-  for (let i = 0; i < 26; i++) {
-    const oncoming = i % 2 === 0
-    const x = (((t * (oncoming ? -9 : 10) + i * 89) % bridgeSpan) + bridgeSpan) % bridgeSpan
-    const y = roadway(x) - 2
-    const c = oncoming ? '#fff2c1' : '#ff3524'
-    box(x, y, 2, 1, c)
-    light(x, y, c, 5, 0.49)
+
+function city(t) {
+  greatPark(t)
+  blit(skyline)
+  for (const [x, y, c, p] of windowsLit) {
+    if (sin(t * 0.19 + p) > 0.62) light(x, y, c, 4, 0.31)
   }
+  for (const [x, y] of beacons) {
+    if (sin(t * 2.6 + x * 0.03) > 0.17) light(x, y, '#ff4052', 6, 0.69)
+  }
+  sunWheel(t)
+  blit(shoreline)
 }

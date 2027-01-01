@@ -67,8 +67,8 @@ const timerLabel = document.getElementById('remaining')
 let clockStamp = null
 function sizeClock() {
   const ratio = min(2, devicePixelRatio || 1)
-  titleCanvas.width = round(innerWidth * ratio)
-  titleCanvas.height = round(innerHeight * ratio)
+  titleCanvas.width = binary ? grid.width : round(innerWidth * ratio)
+  titleCanvas.height = binary ? grid.height : round(innerHeight * ratio)
   clockStamp = null
 }
 
@@ -142,6 +142,7 @@ function drawClock(seconds, hide) {
   typePen.clearRect(0, 0, w, h)
   if (hide) return
   const value = end ? '2027' : fields.join(':')
+  if (binary) return bitClock(value, end)
   const y = h * (portrait ? 0.2 : 0.159)
   const digitWidth = [...value].reduce((sum, key) => sum + (key === ':' ? 30 : 62), 0) - 14
   const maxWidth = w * (end ? 0.585 : portrait ? 0.81 : 0.535)
